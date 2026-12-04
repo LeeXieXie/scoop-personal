@@ -1,16 +1,16 @@
 {
-    "version": "0.1.5652",
+    "version": "0.1.5654",
     "description": "Unified model, provider, and gateway manager for AI coding agents (CLI version).",
     "homepage": "https://usemagpie.ai",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/yetone/magpie-releases/releases/download/v0.1.5652/magpie-cli-windows-amd64.exe#/magpie-cli.exe",
-            "hash": "794c6137699d8945935576ea8abca86cacb50a6b7bd257cf4011078ac562a6e7"
+            "url": "https://github.com/yetone/magpie-releases/releases/download/v0.1.5654/magpie-cli-windows-amd64.exe#/magpie-cli.exe",
+            "hash": "07cd8e6475be8296d7b65af63418b7d1506fa01bb5faed6557238f6ba6533533"
         },
         "arm64": {
-            "url": "https://github.com/yetone/magpie-releases/releases/download/v0.1.5652/magpie-cli-windows-arm64.exe#/magpie-cli.exe",
-            "hash": "47a6666773841224d15bc3b9a6ac54b7045bf524a5ac3f6646906d006b90fd10"
+            "url": "https://github.com/yetone/magpie-releases/releases/download/v0.1.5654/magpie-cli-windows-arm64.exe#/magpie-cli.exe",
+            "hash": "61e40ccb3b6d2b87437525a396ed0857cbbb7870369e057b3b44147ab1bfd19d"
         }
     },
     "bin": "magpie-cli.exe",
