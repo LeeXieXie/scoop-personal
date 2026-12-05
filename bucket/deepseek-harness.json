@@ -1,5 +1,5 @@
 {
-    "version": "0.2.3-alpha.3.20261128.46180244739001",
+    "version": "0.2.3-alpha.4.20261205.47553306036001",
     "description": "Unofficial portable Windows build of DeepSeek Harness, an Electron AI coding workspace.",
     "homepage": "https://github.com/LeeXieXie/deepseek-harness",
     "license": "MIT",
@@ -13,8 +13,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/LeeXieXie/deepseek-harness/releases/download/v0.2.3-alpha.3.20261128.46180244739001/dshdesktop-0.2.3-alpha.3.20261128.46180244739001-windows-x64.zip",
-            "hash": "51733c1c2564994e17e69fd65c7f6992806ef2e90330c07693ec7b771038fad2"
+            "url": "https://github.com/LeeXieXie/deepseek-harness/releases/download/v0.2.3-alpha.4.20261205.47553306036001/dshdesktop-0.2.3-alpha.4.20261205.47553306036001-windows-x64.zip",
+            "hash": "916791b1997b1aa50266059983ce5f6f329ee1cf5d8e0d5dca703bc56a61869d"
         }
     },
     "shortcuts": [
