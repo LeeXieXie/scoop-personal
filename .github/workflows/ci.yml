@@ -55,10 +55,12 @@ jobs:
           .\my_bucket\bin\test.ps1
       - name: Verify changed portable release packages
         if: matrix.shell == 'pwsh'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
           $changed = @(git -C .\my_bucket diff --name-only HEAD~1 HEAD)
-          $apps = @('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness') | Where-Object { $changed -contains "bucket/$_.json" }
+          $apps = @('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness', 'pideck') | Where-Object { $changed -contains "bucket/$_.json" }
           if ($apps) {
             .\my_bucket\scripts\test-portable-packages.ps1 -App $apps
           }

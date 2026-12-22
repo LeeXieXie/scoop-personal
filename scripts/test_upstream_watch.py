@@ -45,6 +45,41 @@ class WatchTests(unittest.TestCase):
             self.assertRegex(current['hash'], r'^[0-9a-f]{64}$')
         self.assertEqual(m['autoupdate']['hash'], {'url': '$baseurl/SHA256SUMS.txt'})
 
+    def test_pideck_portable_manifest(self):
+        m = json.loads(Path('bucket/pideck.json').read_text())
+        self.assertEqual(m['version'], '0.14.6')
+        self.assertEqual(m['license'], 'MIT')
+        self.assertEqual(m['homepage'], 'https://pideck.caoayu.top')
+        self.assertEqual(m['checkver'], {'github': 'https://github.com/ayuayue/PiDeck'})
+        self.assertEqual(list(m['architecture']), ['64bit'])
+        self.assertEqual(m['shortcuts'], [['PiDeck.exe', 'PiDeck']])
+        self.assertNotIn('persist', m)
+        self.assertNotIn('bin', m)
+        self.assertNotIn('hash', m['autoupdate'])
+        base = 'https://github.com/ayuayue/PiDeck/releases/download/v'
+        self.assertEqual(
+            m['architecture']['64bit']['url'],
+            base + m['version'] + '/PiDeck-' + m['version'] + '-win.zip',
+        )
+        self.assertEqual(
+            m['autoupdate']['architecture']['64bit']['url'],
+            base + '$version/PiDeck-$version-win.zip',
+        )
+        self.assertEqual(m['architecture']['64bit']['hash'], 'bb2831fda5f1e730d3dcdc7be86f9f57d218ef2adff7c25df1f9832289b0fe3a')
+        notes = '\n'.join(m['notes'])
+        self.assertIn('%APPDATA%\\PiDeck', notes)
+        self.assertIn('%APPDATA%\\pi-desktop', notes)
+        self.assertIn('SmartScreen', notes)
+        self.assertIn('NSIS', notes)
+        self.assertIn('outside Scoop', notes)
+        self.assertIn('pideck://', notes)
+        self.assertIn("'pi' CLI", notes)
+        self.assertIn('on PATH', notes)
+        self.assertIn('DSH host is bundled', notes)
+        self.assertIn('ACP', notes)
+        self.assertIn('app_heartbeat', notes)
+        self.assertTrue(any('register' in note and 'protocol' in note for note in m['notes']))
+
     def test_renamed_community_repositories(self):
         for name, repository in [
             ('deepseek-harness', 'LeeXieXie/deepseek-harness'),

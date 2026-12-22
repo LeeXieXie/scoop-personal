@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/LeeXieXie/scoop-personal/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/LeeXieXie/scoop-personal/actions/workflows/ci.yml) [![Excavator](https://github.com/LeeXieXie/scoop-personal/actions/workflows/excavator.yml/badge.svg?branch=master)](https://github.com/LeeXieXie/scoop-personal/actions/workflows/excavator.yml)
 
-这是用于维护仓库所有者关注的 Windows 应用的个人 [Scoop](https://scoop.sh) 软件桶，不是 [Extras](https://github.com/ScoopInstaller/Extras) 的 fork 或镜像。**当前已收录 `magpie-ai`、`magpie-ai-cli`、`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail` 和 `argus`，共 12 个软件包。**
+这是用于维护仓库所有者关注的 Windows 应用的个人 [Scoop](https://scoop.sh) 软件桶，不是 [Extras](https://github.com/ScoopInstaller/Extras) 的 fork 或镜像。**当前已收录 `magpie-ai`、`magpie-ai-cli`、`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail`、`argus` 和 `pideck`，共 13 个软件包。**
 
 ## 使用
 
@@ -88,6 +88,17 @@ scoop update argus
 
 此包安装官方单文件免安装版并创建 `Argus` 开始菜单入口，不运行系统安装器。更新或卸载前请先从托盘退出 Argus；配置与历史数据保留在 `%APPDATA%\dev.argus.taskmanager` 和 `%LOCALAPPDATA%\dev.argus.taskmanager`，Scoop 不会迁移或删除这些数据。不要在 Scoop 管理的免安装副本上启用可选的 Windows 特权服务或“替换任务管理器”；需要这些功能时请使用官方系统安装版。若在其他免安装副本上已启用，升级后须在“设置 → 权限”手动更新服务，并在卸载前先移除服务和替换项。
 
+PiDeck 多后端编码 Agent 桌面工作台（Windows x64）：
+
+```powershell
+scoop install personal/pideck
+scoop update pideck
+```
+
+此包直接解压官方 Windows ZIP 并创建 `PiDeck` 开始菜单入口，不运行 NSIS 安装程序；仅提供 x64，官方构建未做 Authenticode 签名，可能触发 SmartScreen。用户数据位于 `%APPDATA%\PiDeck`，旧 `%APPDATA%\pi-desktop` 可能由上游一次性迁移，清单不设置 `persist`，也不移动或删除这些数据；不要与使用同一用户目录的其他 PiDeck 副本同时运行。Pi 后端需要另行安装 `pi` CLI 并将它加入 `PATH`；DSH 后端已内嵌，ACP 会话需在“设置 → ACP 工具”中配置兼容的外部 Agent CLI。
+
+应用更新检查始终在后台进行且无法完全关闭，自动下载默认开启。请在设置中关闭自动下载，并使用 `scoop update pideck` 管理此副本；应用内更新会运行上游 NSIS 安装包，可能安装到 Scoop 之外。打包版启动时会为当前用户注册全局 `pideck://` 协议，Scoop 卸载不会清理该注册表关联。匿名低频 `app_heartbeat` 遥测默认开启，可在设置中关闭。
+
 ## 已收录应用
 
 [`magpie-ai`](bucket/magpie-ai.json)：[Magpie 官方主页](https://usemagpie.ai) · [官方发布仓库](https://github.com/yetone/magpie-releases)。支持 Windows x64 和 ARM64；首次收录版本为 `0.1.1104`，当前版本以清单为准。
@@ -160,6 +171,12 @@ scoop install personal/deepseek-harness
 
 清单沿用上游为 Scoop 生成的双架构下载规则，版本检测跟踪 GitHub 最新稳定版，自动更新从同一 Release 的 `SHA256SUMS.txt` 读取 SHA-256，参与全包 Upstream Watch 和每 30 分钟一次的 Excavator 兜底。我们只核对了发布文件、架构、清单下载/解压及快捷方式，未验证特权服务、内核传感器、任务管理器替换或完整图形界面交互。
 
+[`pideck`](bucket/pideck.json)：[官方项目与发布页](https://github.com/ayuayue/PiDeck) · [官网](https://pideck.caoayu.top)。首次收录版本为 `0.14.6`，当前版本以清单为准；采用 MIT 许可证，仅支持 Windows x64。使用官方 `PiDeck-<版本>-win.zip`，直接解压并创建 `PiDeck` 开始菜单入口，不运行 NSIS 安装器。
+
+版本检测跟踪官方最新稳定版，上游移动端 Release 固定不设为 latest，因此不会混入 `mobile-v*` 或 `mobile-stable`。自动更新使用 Scoop 针对 GitHub Release 的默认 digest 规则，从 Release API 取同一 ZIP 的 SHA-256，无需单独维护校验文件；参与全包 Upstream Watch 和每 30 分钟一次的 Excavator 兜底。CI 下载实际 ZIP、核对 Release digest、使用 Scoop 解压函数检查 `PiDeck.exe`、`resources/app.asar`、`resources/app-update.yml` 与 x64 PE 架构，不启动 GUI。
+
+这是官方未签名构建，可能触发 SmartScreen。ZIP 未设置便携运行标记，因此与官方安装版共用 `%APPDATA%\PiDeck`；不要同时运行共享该目录的副本。应用内更新检查始终在后台运行，自动下载默认开启，下载后由用户确认安装；该 NSIS 更新流程可能把应用安装到 Scoop 之外。建议关闭自动下载并使用 `scoop update pideck`。打包版启动时会注册当前用户的全局 `pideck://` 协议，Scoop 卸载不会清理。Pi 后端依赖 `PATH` 中的 `pi` CLI，DSH host 内嵌，ACP 需配置外部 CLI。匿名低频遥测默认开启、可关闭，不收集项目路径、代码、消息或文件名，但第三方统计服务会收到请求元数据。我们未验证账户登录、模型会话、ACP/DSH 完整交互或应用内更新安装。
+
 ## 维护与添加应用
 
 维护者工作副本应为 `https://github.com/LeeXieXie/scoop-personal.git` 的克隆，使用默认分支 `master`。以下本地命令均在该副本的仓库根目录运行。
@@ -202,14 +219,14 @@ python -m unittest discover -s scripts -p "test_upstream_watch.py"
 python scripts/upstream_watch.py
 ```
 
-`smartsearch` 或 `jcode` 清单发生变化时，PowerShell 7 CI 还会下载两个架构的实际发布包，核对随 Release 发布的 SHA256、使用 Scoop 解压函数验证文件布局、检查 EXE 架构；Jcode x64 额外在隔离配置目录中执行 `--version`。这不替代桌面完整功能或模型会话验证。
+`smartsearch`、`jcode`、`jcode-desktop`、`deepseek-harness` 或 `pideck` 清单发生变化时，PowerShell 7 CI 还会下载实际发布包，核对 Release 校验值、使用 Scoop 解压函数验证文件布局并检查 EXE 架构；Jcode x64 额外在隔离配置目录中执行 `--version`。PiDeck 不启动 GUI。这不替代桌面完整功能或模型会话验证。
 
 可通过[软件收录申请](https://github.com/LeeXieXie/scoop-personal/issues/new?template=package-request.yml)记录想收录的应用；申请只用于跟踪，不会自动转换为清单，也不保证收录。
 
 ## 自动更新
 
-- Upstream Watch 配置为按 UTC cron `2-57/5 * * * *` 每 5 分钟在 Linux runner 上检查 `bucket/*.json` 中的全部软件包，目前共 12 个，不再只检查 Magpie。检测规则来自各清单的 `checkver` 和 `autoupdate`，不另存一份版本号；GitHub 包按各自发布源检查，`opencode2` 查询 npm，`jcode-desktop` 保留 Atom 首条发布含测试版的规则，`zcode` 从构建 provenance 生成带 UTC 时间戳的版本。
-- Excavator 按 UTC cron `17,47 * * * *` 配置为每 30 分钟运行一次（北京时间每小时第 17、47 分），避开整点高峰；也可在 Actions 中通过 `workflow_dispatch` 手动运行，手动运行请选择 `master` 分支。`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail` 与 `argus` 均由这个定时任务检查各自发布源的新版本；`deepseek-harness` 跟踪已发布的社区构建，不会自动跟随上游源码重建二进制。
+- Upstream Watch 配置为按 UTC cron `2-57/5 * * * *` 每 5 分钟在 Linux runner 上检查 `bucket/*.json` 中的全部软件包，目前共 13 个，不再只检查 Magpie。检测规则来自各清单的 `checkver` 和 `autoupdate`，不另存一份版本号；GitHub 包按各自发布源检查，`opencode2` 查询 npm，`jcode-desktop` 保留 Atom 首条发布含测试版的规则，`zcode` 从构建 provenance 生成带 UTC 时间戳的版本。
+- Excavator 按 UTC cron `17,47 * * * *` 配置为每 30 分钟运行一次（北京时间每小时第 17、47 分），避开整点高峰；也可在 Actions 中通过 `workflow_dispatch` 手动运行，手动运行请选择 `master` 分支。`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail`、`argus` 与 `pideck` 均由这个定时任务检查各自发布源的新版本；`deepseek-harness` 跟踪已发布的社区构建，不会自动跟随上游源码重建二进制。
 - 监听仅在上游版本更新且清单要求的各架构下载包、校验文件等产物就绪时派发；Magpie 继续要求 GUI、CLI 两个架构共四份 EXE 与 `SHA256SUMS` 全部上传完成。监听只检查发布元数据，不代替 Excavator 的实际下载和哈希校验。单包检测失败不阻止其他包继续检查，有就绪更新仍可派发，但失败会记录并令监听任务报错；未知规则也会显式报错，不能静默漏包。新增清单使用监听器尚不支持的 `checkver` 时需补适配，ZCode 的特殊脚本规则变动需同步审核适配快照。
 - 全部包均参与上游监听，不再将非 Magpie 软件限制为仅靠半小时定时检查。监听会逐包报告当前版本、上游版本与检测结果；无新版本时不启动 Excavator。检查时发现 Excavator 已在运行/排队则跳过；检查与触发之间若恰逢其他入口启动 Excavator，仍可能重复排队，已有并发锁保证串行执行。
 - GitHub 定时任务可能排队、延迟或丢弃，实际运行间隔及更新完成时间可能长于上面设定的 cron 周期；30 分钟和 5 分钟均为计划检查频率，不保证准点触发或在该时间内完成更新。上游发布后即时触发需要上游工作流或 webhook 主动向本仓库派发事件，仅在本仓库添加 `release` 触发器无法监听其他仓库的发布。
@@ -218,6 +235,7 @@ python scripts/upstream_watch.py
 - `pebrel` 同时参与 Upstream Watch 与定时 Excavator，使用官方便携 ZIP 和 `SHA256SUMS`。
 - `thinkrail` 同时参与 Upstream Watch 与定时 Excavator，跟踪官方最新稳定版及其 Windows x64 EXE，从同一 Release 的 `SHA256SUMS` 读取 SHA-256；新增此清单不需要重新构建服务器计时器镜像。
 - `argus` 同时参与 Upstream Watch 与定时 Excavator，跟踪官方最新稳定版及其双架构免安装 EXE，从同一 Release 的 `SHA256SUMS.txt` 读取 SHA-256；新增此清单不需要重新构建服务器计时器镜像。
+- `pideck` 同时参与 Upstream Watch 与定时 Excavator，跟踪官方最新稳定桌面版及其 Windows x64 ZIP。`autoupdate` 不覆盖 `hash`，保留 Scoop 默认的 GitHub Release digest 提取，从同一 Release 的资产 digest 读取 SHA-256；上游移动端 Release 固定不设为 latest。
 - `opencode2` 与 `openchamber` 同时参与 Upstream Watch 与定时 Excavator：监听发现新版本后派发更新，Excavator 再按各自 `checkver` / `autoupdate` 重写 URL、按 `hash.url` 抓取校验值。前者从 npm registry 的 `dist.integrity` 取 SHA-512，后者从官方 `latest.yml` / `latest-arm64.yml` 取 SHA-512。监听不替代实际下载和哈希校验，上游发布不完整时仍可能失败，必要时人工修正。
 - `smartsearch` 与 `jcode` 同时参与 Upstream Watch，并沿用每 30 分钟一次的 Excavator 兜底，分别从官方 Release 的 `SHA256SUMS.txt` / `SHA256SUMS` 读取 SHA256。Jcode 两条更新路径都从最近 100 条发布中选择版本号最高、且 Windows x64 / ARM64 `tar.gz` 与 `SHA256SUMS` 都已上传且非空的稳定版；仅有 Linux 产物、仍缺文件或预发布的版本会被跳过，不会导致清单降级。
 - Upstream Watch 使用标准 `GITHUB_TOKEN` 的 `contents: read` 和 `actions: write` 权限调用已有 `workflow_dispatch`，无需额外配置 PAT；可手动在 `master` 分支运行监听任务。

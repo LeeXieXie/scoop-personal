@@ -1,4 +1,4 @@
-param([ValidateSet('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness')][string[]]$App = @('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness'))
+param([ValidateSet('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness', 'pideck')][string[]]$App = @('smartsearch', 'jcode', 'jcode-desktop', 'deepseek-harness', 'pideck'))
 
 $ErrorActionPreference = 'Stop'
 if (!$env:SCOOP_HOME) { $env:SCOOP_HOME = Convert-Path (scoop prefix scoop) }
@@ -31,6 +31,19 @@ function Get-PeMachine([string]$Path) {
     } finally { $reader.Dispose(); $stream.Dispose() }
 }
 
+function Get-ReleaseAsset([string]$Uri, [string]$OutFile) {
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            Invoke-WebRequest -Uri $Uri -OutFile $OutFile -UseBasicParsing
+            return
+        } catch {
+            if ($attempt -eq 3) { throw }
+            Write-Warning "Download attempt $attempt failed: $($_.Exception.Message); retrying."
+            Start-Sleep -Seconds (5 * $attempt)
+        }
+    }
+}
+
 foreach ($name in $App) {
     $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot "../bucket/$name.json") -Raw | ConvertFrom-Json
     foreach ($arch in @($manifest.architecture.PSObject.Properties.Name)) {
@@ -38,18 +51,34 @@ foreach ($name in $App) {
         $directory = Join-Path $sandbox "$name-$arch"
         New-Item -ItemType Directory -Path $directory | Out-Null
         $archive = Join-Path $sandbox ([Uri]$platform.url).Segments[-1]
-        Invoke-WebRequest -Uri $platform.url -OutFile $archive -UseBasicParsing
+        Get-ReleaseAsset -Uri $platform.url -OutFile $archive
         if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLower() -ne $platform.hash) {
             throw "Downloaded $name/$arch hash does not match the manifest."
         }
-        $hashConfig = $manifest.autoupdate.hash
-        if ($manifest.autoupdate.architecture.$arch.hash) { $hashConfig = $manifest.autoupdate.architecture.$arch.hash }
-        $checksumsUrl = $hashConfig.url.Replace('$baseurl', $platform.url.Substring(0, $platform.url.LastIndexOf('/')))
-        $checksums = (Invoke-WebRequest -Uri $checksumsUrl -UseBasicParsing).Content
-        if ($checksums -is [byte[]]) { $checksums = [Text.Encoding]::UTF8.GetString($checksums) }
-        $filename = [Uri]::UnescapeDataString(([Uri]$platform.url).Segments[-1])
-        $checksumLine = '(?m)^' + [regex]::Escape($platform.hash) + '\s+\*?' + [regex]::Escape($filename) + '\s*$'
-        if ($checksums -notmatch $checksumLine) { throw "Published checksum missing or mismatched for $filename" }
+        if ($name -eq 'pideck') {
+            if (!$env:GH_TOKEN) { throw 'The PiDeck smoke test requires GH_TOKEN for the GitHub Release API.' }
+            $repository = ([string[]]$manifest.checkver.github -replace '^https://github\.com/', '')
+            $releaseUrl = 'https://api.github.com/repos/' + $repository + '/releases/tags/v' + $manifest.version
+            if (!$releaseApi) { $releaseApi = @{} }
+            if (!$releaseApi[$releaseUrl]) {
+                $releaseApi[$releaseUrl] = gh api ($releaseUrl -replace '^https://api\.github\.com/', '') | ConvertFrom-Json
+            }
+            $assetName = [Uri]::UnescapeDataString(([Uri]$platform.url).Segments[-1])
+            $asset = @($releaseApi[$releaseUrl].assets) |
+                Where-Object { $_.name -eq $assetName } |
+                Select-Object -First 1
+            if (!$asset -or $asset.state -ne 'uploaded' -or $asset.size -le 0) { throw "Release asset is missing or not uploaded: $assetName" }
+            if ($asset.digest -ne 'sha256:' + $platform.hash) { throw "Release digest missing or mismatched for $assetName" }
+        } else {
+            $hashConfig = $manifest.autoupdate.hash
+            if ($manifest.autoupdate.architecture.$arch.hash) { $hashConfig = $manifest.autoupdate.architecture.$arch.hash }
+            $checksumsUrl = $hashConfig.url.Replace('$baseurl', $platform.url.Substring(0, $platform.url.LastIndexOf('/')))
+            $checksums = (Invoke-WebRequest -Uri $checksumsUrl -UseBasicParsing).Content
+            if ($checksums -is [byte[]]) { $checksums = [Text.Encoding]::UTF8.GetString($checksums) }
+            $filename = [Uri]::UnescapeDataString(([Uri]$platform.url).Segments[-1])
+            $checksumLine = '(?m)^' + [regex]::Escape($platform.hash) + '\s+\*?' + [regex]::Escape($filename) + '\s*$'
+            if ($checksums -notmatch $checksumLine) { throw "Published checksum missing or mismatched for $filename" }
+        }
 
         $options = @{ Path = $archive; DestinationPath = $directory }
         $extractDir = $manifest.extract_dir
@@ -60,6 +89,7 @@ foreach ($name in $App) {
             'smartsearch' { 'SmartSearch.Desktop.exe' }
             'deepseek-harness' { 'DeepSeek Harness.exe' }
             'jcode-desktop' { 'jcode-desktop.exe' }
+            'pideck' { 'PiDeck.exe' }
             default { $platform.bin[0][0] }
         }
         $executable = Join-Path $directory $exe
@@ -95,7 +125,13 @@ foreach ($name in $App) {
             }
             $runtime = Get-Content -LiteralPath (Join-Path $directory 'resources/runtime/primary-runtime/runtime.json') -Raw | ConvertFrom-Json
             if ($runtime.desktopVersion -ne $record.productVersion -or $runtime.platform -ne 'win32' -or $runtime.arch -ne 'x64') { throw 'Unexpected DSH bundled runtime metadata.' }
-        } elseif ($arch -eq '64bit') {
+        } elseif ($name -eq 'pideck') {
+            foreach ($file in @('resources/app.asar', 'resources/app-update.yml')) {
+                if (!(Test-Path -LiteralPath (Join-Path $directory $file) -PathType Leaf)) { throw "Incomplete PiDeck bundle: $file" }
+            }
+            $updateConfig = Get-Content -LiteralPath (Join-Path $directory 'resources/app-update.yml') -Raw
+            if ($updateConfig -notmatch '(?m)^owner:\s*ayuayue\s*$' -or $updateConfig -notmatch '(?m)^repo:\s*PiDeck\s*$') { throw 'Unexpected PiDeck updater metadata.' }
+        } elseif ($name -eq 'jcode' -and $arch -eq '64bit') {
             $oldHome = $env:JCODE_HOME
             $oldUpdate = $env:JCODE_NO_AUTO_UPDATE
             try {
