@@ -1,0 +1,46 @@
+{
+    "version": "0.9.1",
+    "description": "A modern task manager for Windows, built with Rust and GPUI Kit.",
+    "homepage": "https://github.com/Ray-lea/Argus",
+    "license": "AGPL-3.0-or-later",
+    "notes": [
+        "Requires Windows 10 22H2 (build 19045) or later with DirectX 11 support.",
+        "Settings are stored in %APPDATA%\\dev.argus.taskmanager; history and diagnostic logs are stored in %LOCALAPPDATA%\\dev.argus.taskmanager. This package does not move or delete existing data.",
+        "Exit Argus from the system tray before running 'scoop update argus' or 'scoop uninstall argus'.",
+        "Upstream's portable build has no in-app updater or uninstaller; this package adds only the Argus Start menu shortcut. Use Scoop to update and uninstall it.",
+        "Do not enable the optional privileged service or Task Manager replacement on this Scoop copy. Scoop's install directory is writable by a standard user, so another program could replace argus.exe and gain SYSTEM rights through that authorization. Use the official system installer if you need these features.",
+        "The portable executable is unsigned and may trigger SmartScreen."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.9.1/Argus_0.9.1_x64.exe#/argus.exe",
+            "hash": "5a31d747612d70aaa94b4ea3822defb1ca948f0c1aa236446dc56589cd53d541"
+        },
+        "arm64": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.9.1/Argus_0.9.1_arm64.exe#/argus.exe",
+            "hash": "ccbdd00e3eb15de7643af1c1be4555e1bb2d155b7f01a16e1f401d69706cb77d"
+        }
+    },
+    "shortcuts": [
+        [
+            "argus.exe",
+            "Argus"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/Ray-lea/Argus"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_x64.exe#/argus.exe"
+            },
+            "arm64": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_arm64.exe#/argus.exe"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

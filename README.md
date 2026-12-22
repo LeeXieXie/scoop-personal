@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/LeeXieXie/scoop-personal/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/LeeXieXie/scoop-personal/actions/workflows/ci.yml) [![Excavator](https://github.com/LeeXieXie/scoop-personal/actions/workflows/excavator.yml/badge.svg?branch=master)](https://github.com/LeeXieXie/scoop-personal/actions/workflows/excavator.yml)
 
-这是用于维护仓库所有者关注的 Windows 应用的个人 [Scoop](https://scoop.sh) 软件桶，不是 [Extras](https://github.com/ScoopInstaller/Extras) 的 fork 或镜像。**当前已收录 `magpie-ai`、`magpie-ai-cli`、`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness` 和 `thinkrail`，共 11 个软件包。**
+这是用于维护仓库所有者关注的 Windows 应用的个人 [Scoop](https://scoop.sh) 软件桶，不是 [Extras](https://github.com/ScoopInstaller/Extras) 的 fork 或镜像。**当前已收录 `magpie-ai`、`magpie-ai-cli`、`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail` 和 `argus`，共 12 个软件包。**
 
 ## 使用
 
@@ -79,6 +79,15 @@ scoop update thinkrail
 
 `thinkrail` 命令在浏览器中打开工作台；此包不安装原生桌面版，模型提供商认证需另行配置。
 
+Argus 系统任务管理器（Windows x64 / ARM64）：
+
+```powershell
+scoop install personal/argus
+scoop update argus
+```
+
+此包安装官方单文件免安装版并创建 `Argus` 开始菜单入口，不运行系统安装器。更新或卸载前请先从托盘退出 Argus；配置与历史数据保留在 `%APPDATA%\dev.argus.taskmanager` 和 `%LOCALAPPDATA%\dev.argus.taskmanager`，Scoop 不会迁移或删除这些数据。不要在 Scoop 管理的免安装副本上启用可选的 Windows 特权服务或“替换任务管理器”；需要这些功能时请使用官方系统安装版。若在其他免安装副本上已启用，升级后须在“设置 → 权限”手动更新服务，并在卸载前先移除服务和替换项。
+
 ## 已收录应用
 
 [`magpie-ai`](bucket/magpie-ai.json)：[Magpie 官方主页](https://usemagpie.ai) · [官方发布仓库](https://github.com/yetone/magpie-releases)。支持 Windows x64 和 ARM64；首次收录版本为 `0.1.1104`，当前版本以清单为准。
@@ -145,6 +154,12 @@ scoop install personal/deepseek-harness
 
 配置沿用上游默认 `~/.thinkrail`，清单不迁移或删除已有数据，模型提供商认证需另行配置。使用 `scoop update thinkrail` / `scoop uninstall thinkrail` 管理更新和卸载，不使用上游自更新或卸载命令。版本检测跟踪 GitHub 最新稳定版，不混入单独发布的 nightly；自动更新从同一 Release 的 `SHA256SUMS` 读取 SHA-256，参与全包 Upstream Watch 和每 30 分钟一次的 Excavator 兜底。
 
+[`argus`](bucket/argus.json)：[官方项目与发布页](https://github.com/Ray-lea/Argus) · [官网](https://argustask.com/)。首次收录版本为 `0.9.1`，当前版本以清单为准；采用 `AGPL-3.0-or-later` 许可证，支持 Windows 10 22H2（build 19045）及以上、x64 与 ARM64。使用官方 `Argus_<版本>_x64.exe` / `Argus_<版本>_arm64.exe` 单文件免安装版，下载时重命名为 `argus.exe`，创建 `Argus` 开始菜单入口，不运行 NSIS 安装器，也不注册系统卸载项。安装版与免安装版共用当前账户的设置和历史；免安装版没有应用内更新，因此由 Scoop 管理更新，更新前须从托盘退出 Argus。
+
+免安装版未做 Authenticode 签名，可能触发 SmartScreen。它没有自己的卸载入口，Scoop 卸载只删除程序文件，不删除 `%APPDATA%\dev.argus.taskmanager` 或 `%LOCALAPPDATA%\dev.argus.taskmanager` 中的数据和日志。上游说明免安装版可放在用户可写的目录中，而 Scoop 安装目录通常属于此类；本机恶意程序可能抢先替换其中的 `argus.exe`，借管理员授权获得 SYSTEM 权限。因此，不要在这个 Scoop 副本上启用可选的特权服务或“替换任务管理器”；需要这些功能时使用官方系统安装版。若已在免安装版上启用，升级需在“设置 → 权限”手动更新服务，卸载前须先移除服务和任务管理器替换项。
+
+清单沿用上游为 Scoop 生成的双架构下载规则，版本检测跟踪 GitHub 最新稳定版，自动更新从同一 Release 的 `SHA256SUMS.txt` 读取 SHA-256，参与全包 Upstream Watch 和每 30 分钟一次的 Excavator 兜底。我们只核对了发布文件、架构、清单下载/解压及快捷方式，未验证特权服务、内核传感器、任务管理器替换或完整图形界面交互。
+
 ## 维护与添加应用
 
 维护者工作副本应为 `https://github.com/LeeXieXie/scoop-personal.git` 的克隆，使用默认分支 `master`。以下本地命令均在该副本的仓库根目录运行。
@@ -193,8 +208,8 @@ python scripts/upstream_watch.py
 
 ## 自动更新
 
-- Upstream Watch 配置为按 UTC cron `2-57/5 * * * *` 每 5 分钟在 Linux runner 上检查 `bucket/*.json` 中的全部软件包，目前共 11 个，不再只检查 Magpie。检测规则来自各清单的 `checkver` 和 `autoupdate`，不另存一份版本号；GitHub 包按各自发布源检查，`opencode2` 查询 npm，`jcode-desktop` 保留 Atom 首条发布含测试版的规则，`zcode` 从构建 provenance 生成带 UTC 时间戳的版本。
-- Excavator 按 UTC cron `17,47 * * * *` 配置为每 30 分钟运行一次（北京时间每小时第 17、47 分），避开整点高峰；也可在 Actions 中通过 `workflow_dispatch` 手动运行，手动运行请选择 `master` 分支。`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness` 与 `thinkrail` 均由这个定时任务检查各自发布源的新版本；`deepseek-harness` 跟踪已发布的社区构建，不会自动跟随上游源码重建二进制。
+- Upstream Watch 配置为按 UTC cron `2-57/5 * * * *` 每 5 分钟在 Linux runner 上检查 `bucket/*.json` 中的全部软件包，目前共 12 个，不再只检查 Magpie。检测规则来自各清单的 `checkver` 和 `autoupdate`，不另存一份版本号；GitHub 包按各自发布源检查，`opencode2` 查询 npm，`jcode-desktop` 保留 Atom 首条发布含测试版的规则，`zcode` 从构建 provenance 生成带 UTC 时间戳的版本。
+- Excavator 按 UTC cron `17,47 * * * *` 配置为每 30 分钟运行一次（北京时间每小时第 17、47 分），避开整点高峰；也可在 Actions 中通过 `workflow_dispatch` 手动运行，手动运行请选择 `master` 分支。`opencode2`、`openchamber`、`zcode`、`smartsearch`、`jcode`、`jcode-desktop`、`pebrel`、`deepseek-harness`、`thinkrail` 与 `argus` 均由这个定时任务检查各自发布源的新版本；`deepseek-harness` 跟踪已发布的社区构建，不会自动跟随上游源码重建二进制。
 - 监听仅在上游版本更新且清单要求的各架构下载包、校验文件等产物就绪时派发；Magpie 继续要求 GUI、CLI 两个架构共四份 EXE 与 `SHA256SUMS` 全部上传完成。监听只检查发布元数据，不代替 Excavator 的实际下载和哈希校验。单包检测失败不阻止其他包继续检查，有就绪更新仍可派发，但失败会记录并令监听任务报错；未知规则也会显式报错，不能静默漏包。新增清单使用监听器尚不支持的 `checkver` 时需补适配，ZCode 的特殊脚本规则变动需同步审核适配快照。
 - 全部包均参与上游监听，不再将非 Magpie 软件限制为仅靠半小时定时检查。监听会逐包报告当前版本、上游版本与检测结果；无新版本时不启动 Excavator。检查时发现 Excavator 已在运行/排队则跳过；检查与触发之间若恰逢其他入口启动 Excavator，仍可能重复排队，已有并发锁保证串行执行。
 - GitHub 定时任务可能排队、延迟或丢弃，实际运行间隔及更新完成时间可能长于上面设定的 cron 周期；30 分钟和 5 分钟均为计划检查频率，不保证准点触发或在该时间内完成更新。上游发布后即时触发需要上游工作流或 webhook 主动向本仓库派发事件，仅在本仓库添加 `release` 触发器无法监听其他仓库的发布。
@@ -202,6 +217,7 @@ python scripts/upstream_watch.py
 - `magpie-ai` 与 `magpie-ai-cli` 均通过 Upstream Watch 和 Excavator 跟踪官方最新稳定版，使用官方发布的 `SHA256SUMS` 获取校验值，不依赖 Main/Extras 清单的更新时间。工作流只更新桶内清单，不会自动更新用户本地已安装的应用；本地更新仍需执行 `scoop update`。
 - `pebrel` 同时参与 Upstream Watch 与定时 Excavator，使用官方便携 ZIP 和 `SHA256SUMS`。
 - `thinkrail` 同时参与 Upstream Watch 与定时 Excavator，跟踪官方最新稳定版及其 Windows x64 EXE，从同一 Release 的 `SHA256SUMS` 读取 SHA-256；新增此清单不需要重新构建服务器计时器镜像。
+- `argus` 同时参与 Upstream Watch 与定时 Excavator，跟踪官方最新稳定版及其双架构免安装 EXE，从同一 Release 的 `SHA256SUMS.txt` 读取 SHA-256；新增此清单不需要重新构建服务器计时器镜像。
 - `opencode2` 与 `openchamber` 同时参与 Upstream Watch 与定时 Excavator：监听发现新版本后派发更新，Excavator 再按各自 `checkver` / `autoupdate` 重写 URL、按 `hash.url` 抓取校验值。前者从 npm registry 的 `dist.integrity` 取 SHA-512，后者从官方 `latest.yml` / `latest-arm64.yml` 取 SHA-512。监听不替代实际下载和哈希校验，上游发布不完整时仍可能失败，必要时人工修正。
 - `smartsearch` 与 `jcode` 同时参与 Upstream Watch，并沿用每 30 分钟一次的 Excavator 兜底，分别从官方 Release 的 `SHA256SUMS.txt` / `SHA256SUMS` 读取 SHA256。Jcode 两条更新路径都从最近 100 条发布中选择版本号最高、且 Windows x64 / ARM64 `tar.gz` 与 `SHA256SUMS` 都已上传且非空的稳定版；仅有 Linux 产物、仍缺文件或预发布的版本会被跳过，不会导致清单降级。
 - Upstream Watch 使用标准 `GITHUB_TOKEN` 的 `contents: read` 和 `actions: write` 权限调用已有 `workflow_dispatch`，无需额外配置 PAT；可手动在 `master` 分支运行监听任务。

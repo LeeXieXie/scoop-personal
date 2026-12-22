@@ -28,6 +28,23 @@ class WatchTests(unittest.TestCase):
         self.assertIn('/dshdesktop-', manifest['architecture']['64bit']['url'])
         self.assertIn('/dshdesktop-$version-', manifest['autoupdate']['architecture']['64bit']['url'])
 
+    def test_argus_portable_manifest(self):
+        m = json.loads(Path('bucket/argus.json').read_text())
+        self.assertEqual(m['license'], 'AGPL-3.0-or-later')
+        self.assertEqual(m['checkver'], {'github': 'https://github.com/Ray-lea/Argus'})
+        self.assertEqual(m['shortcuts'], [['argus.exe', 'Argus']])
+        self.assertNotIn('persist', m)
+        self.assertTrue(any('privileged service' in note for note in m['notes']))
+        self.assertTrue(any('%APPDATA%' in note and '%LOCALAPPDATA%' in note for note in m['notes']))
+        base = 'https://github.com/Ray-lea/Argus/releases/download/v'
+        for arch, name in [('64bit', 'x64'), ('arm64', 'arm64')]:
+            current = m['architecture'][arch]
+            update = m['autoupdate']['architecture'][arch]
+            self.assertEqual(current['url'], base + m['version'] + '/Argus_' + m['version'] + '_' + name + '.exe#/argus.exe')
+            self.assertEqual(update['url'], base + '$version/Argus_$version_' + name + '.exe#/argus.exe')
+            self.assertRegex(current['hash'], r'^[0-9a-f]{64}$')
+        self.assertEqual(m['autoupdate']['hash'], {'url': '$baseurl/SHA256SUMS.txt'})
+
     def test_renamed_community_repositories(self):
         for name, repository in [
             ('deepseek-harness', 'LeeXieXie/deepseek-harness'),
