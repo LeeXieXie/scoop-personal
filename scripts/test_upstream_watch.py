@@ -47,7 +47,8 @@ class WatchTests(unittest.TestCase):
 
     def test_pideck_portable_manifest(self):
         m = json.loads(Path('bucket/pideck.json').read_text())
-        self.assertEqual(m['version'], '0.14.6')
+        # Excavator updates the version and checksum with each release.
+        self.assertRegex(m['version'], r'\A[0-9]+\.[0-9]+\.[0-9]+\Z')
         self.assertEqual(m['license'], 'MIT')
         self.assertEqual(m['homepage'], 'https://pideck.caoayu.top')
         self.assertEqual(m['checkver'], {'github': 'https://github.com/ayuayue/PiDeck'})
@@ -65,7 +66,7 @@ class WatchTests(unittest.TestCase):
             m['autoupdate']['architecture']['64bit']['url'],
             base + '$version/PiDeck-$version-win.zip',
         )
-        self.assertEqual(m['architecture']['64bit']['hash'], 'bb2831fda5f1e730d3dcdc7be86f9f57d218ef2adff7c25df1f9832289b0fe3a')
+        self.assertRegex(m['architecture']['64bit']['hash'], r'\A[0-9a-f]{64}\Z')
         notes = '\n'.join(m['notes'])
         self.assertIn('%APPDATA%\\PiDeck', notes)
         self.assertIn('%APPDATA%\\pi-desktop', notes)
